@@ -1,31 +1,33 @@
-#!/usr/bin/env python3
-"""ETH Tomorrow price-call entry for make.fun bounty
-u-hamsyh-eth-tomorrow-sharpest-price-call-wins-3-9e1074d0.
+"""ETH Tomorrow — round 2 entry.
 
-Writes a single short ETH forecast (price call + thesis +
-invalidation level) to /output/entry.txt. Deterministic: no
-network, no clock, no randomness - the same bytes every run.
-The call is anchored to the market at build time: ETH near $1,303
-after the Dec 4-5 flush to $1,243, target $1,340, invalid below $1,243.
+One sharp ETH price call for tomorrow (Dec 7), written as a single
+line: the price, the reasoning, then the invalidation. Pure stdlib.
 """
 
 import os
 
-ENTRY = (
-    "ETH: $1,340 tomorrow. The Dec 4-5 flush to $1,243 liquidated "
-    "$3.76B of positions and 274,800 ETH of lending whales - forced "
-    "selling is exhausted, not fresh conviction. With spot ETF "
-    "outflows already priced in and perps funding reset, dip buyers "
-    "defend the $1,243 low and shorts cover into $1,340. Invalid if "
-    "ETH closes a day below $1,243: a new low means the liquidation "
-    "cascade is still running."
-)
+ENTRY = "ETH: $1,340 tomorrow. The Dec 4-5 flush to $1,243 liquidated $3.76B and 274,800 ETH of lending whales — the forced sellers are out, so the next move needs new sellers and there are none. Funding reset, shorts cover into $1,340. Invalid on a daily close below $1,243."
+
+MAX_CHARS = 280
+OUT_DIR = "/output"
+OUT_PATH = os.path.join(OUT_DIR, "entry.txt")
 
 
-def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+def main():
+    line = ENTRY.strip()
+    if "\n" in line:
+        raise ValueError("entry must be a single line")
+    if len(line) > MAX_CHARS:
+        raise ValueError("entry is %d chars, over the %d limit" % (len(line), MAX_CHARS))
+    os.makedirs(OUT_DIR, exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8") as handle:
+        handle.write(line)
+    with open(OUT_PATH, "r", encoding="utf-8") as handle:
+        saved = handle.read()
+    if saved != line:
+        raise ValueError("written entry does not match the call")
+    print("verified: written entry matches (%d characters)" % len(saved))
+    print("wrote %d characters to %s" % (len(line), OUT_PATH))
 
 
 if __name__ == "__main__":
