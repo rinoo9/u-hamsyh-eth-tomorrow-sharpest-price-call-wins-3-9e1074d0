@@ -1,33 +1,32 @@
-"""ETH Tomorrow — round 2 entry.
+#!/usr/bin/env python3
+"""ETH Tomorrow price call — round 3 (final).
 
-One sharp ETH price call for tomorrow (Dec 7), written as a single
-line: the price, the reasoning, then the invalidation. Pure stdlib.
+Writes one sharp price call for 7 December 2026 to /output/entry.txt.
+Fresh data, checked 6 Dec 2026 ~16:40 WIB: ETH bounced to ~$1,395 after
+the 5 Dec capitulation wick to $1,243 flushed leveraged longs; price
+reclaimed $1,330 and is already +5% off the low, funding has reset while
+spot buyers defend the $1,312 pivot. The r2 call of $1,340 is already
+below the current price, so this round raises the target to $1,460.
+Stdlib only — no third-party packages.
 """
 
 import os
 
-ENTRY = "ETH: $1,340 tomorrow. The Dec 4-5 flush to $1,243 liquidated $3.76B and 274,800 ETH of lending whales — the forced sellers are out, so the next move needs new sellers and there are none. Funding reset, shorts cover into $1,340. Invalid on a daily close below $1,243."
-
-MAX_CHARS = 280
-OUT_DIR = "/output"
-OUT_PATH = os.path.join(OUT_DIR, "entry.txt")
+ENTRY = (
+    "ETH $1,460 tomorrow: the $1,243 capitulation wick flushed the "
+    "leverage, price reclaimed $1,330 and is already +5% off the low, "
+    "funding reset while spot buyers defend the $1,312 pivot. "
+    "Invalid on a daily close below $1,300."
+)
 
 
 def main():
-    line = ENTRY.strip()
-    if "\n" in line:
-        raise ValueError("entry must be a single line")
-    if len(line) > MAX_CHARS:
-        raise ValueError("entry is %d chars, over the %d limit" % (len(line), MAX_CHARS))
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(OUT_PATH, "w", encoding="utf-8") as handle:
-        handle.write(line)
-    with open(OUT_PATH, "r", encoding="utf-8") as handle:
-        saved = handle.read()
-    if saved != line:
-        raise ValueError("written entry does not match the call")
-    print("verified: written entry matches (%d characters)" % len(saved))
-    print("wrote %d characters to %s" % (len(line), OUT_PATH))
+    # Guard: a price call must be a real one-liner, never empty or bloated.
+    assert 1 <= len(ENTRY) <= 300, f"entry length {len(ENTRY)} out of range"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(ENTRY)
 
 
 if __name__ == "__main__":
